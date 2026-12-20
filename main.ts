@@ -1,15 +1,26 @@
-// A refrigerator's one-line complaint at 2 AM, at most 139 characters.
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+// Fridge at 2 AM: a single grumble, capped at 139 characters.
+import { mkdirSync as ensureFolder, writeFileSync as saveEntry } from "node:fs";
+import { join as joinParts } from "node:path";
 
-const line =
+const grumble =
   "It's 2 a.m. — stop staring: nothing new moved in, the March soup pays no rent, and I hum all night so your leftovers can ignore you too.";
+const grumbleLimit = 139;
+const grumbleLength = [...grumble].length;
 
-if (line.length === 0 || line.length > 139) {
-  throw new Error("line must be 1 to 139 characters");
+function checkGrumble(text: string, limit: number): void {
+  if (text.trim().length === 0) {
+    throw new Error("the fridge must say something");
+  }
+  if (text.includes("\n")) {
+    throw new Error("the fridge gets one line only");
+  }
+  if ([...text].length > limit) {
+    throw new Error(`grumble is ${[...text].length} characters, over ${limit}`);
+  }
 }
 
-const destination = process.env.OUTPUT_DIR ?? "/output";
-mkdirSync(destination, { recursive: true });
-writeFileSync(join(destination, "entry.txt"), `${line}\n`, "utf8");
-console.log(line);
+checkGrumble(grumble, grumbleLimit);
+const fridgeOutDir = process.env.OUTPUT_DIR || "/output";
+ensureFolder(fridgeOutDir, { recursive: true });
+saveEntry(joinParts(fridgeOutDir, "entry.txt"), `${grumble}\n`, "utf8");
+process.stdout.write(`${grumble} (${grumbleLength}/${grumbleLimit})\n`);
